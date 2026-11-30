@@ -57,17 +57,14 @@ variable "cos_offers" {
     tracing   = optional(string, null)
   })
 
-  default = {}
+  default = null
 
   validation {
     condition = ((
+      var.cos_offers != null &&
       var.cos_offers.dashboard != null &&
       var.cos_offers.metrics != null &&
       var.cos_offers.logging != null
-      ) || (
-      var.cos_offers.dashboard == null &&
-      var.cos_offers.metrics == null &&
-      var.cos_offers.logging == null
     ))
     error_message = "Either all or none of the COS offers should be provided: 'dashboard', 'metrics', 'logging'."
   }

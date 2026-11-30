@@ -4,7 +4,7 @@ locals {
   connect_app_name    = var.connect.units > 0 ? module.connect[0].app_name : null
   karapace_app_name   = var.karapace.units > 0 ? module.karapace[0].app_name : null
   ui_app_name         = var.ui.units > 0 ? module.ui[0].app_name : null
-  cos_enabled         = var.cos_offers.dashboard != null ? true : false
+  cos_enabled         = var.cos_offers != null ? true : false
   tls_enabled         = var.tls_offer != null ? true : false
   oauth_enabled       = var.oauth_offers.oauth != null ? true : false
   cos_agent_charm     = "opentelemetry-collector-k8s"
