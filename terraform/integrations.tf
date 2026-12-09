@@ -156,6 +156,64 @@ resource "juju_integration" "kafka_ui_ingress" {
   }
 }
 
+resource "juju_integration" "kafka_ui_traefik_route" {
+  count      = var.route_offer != null && var.ui.units > 0 ? 1 : 0
+  model_uuid = var.model_uuid
+
+  application {
+    name     = module.ui[0].app_name
+    endpoint = "traefik-route"
+  }
+
+  application {
+    offer_url = var.route_offer
+  }
+}
+
+# OAuth Integrations
+
+resource "juju_integration" "kafka_oauth" {
+  count      = local.oauth_enabled ? 1 : 0
+  model_uuid = var.model_uuid
+
+  application {
+    name     = module.broker.app_name
+    endpoint = "oauth"
+  }
+
+  application {
+    offer_url = var.oauth_offers.oauth
+  }
+}
+
+resource "juju_integration" "kafka_ui_oauth" {
+  count      = local.oauth_enabled && var.ui.units > 0 ? 1 : 0
+  model_uuid = var.model_uuid
+
+  application {
+    name     = module.ui[0].app_name
+    endpoint = "oauth"
+  }
+
+  application {
+    offer_url = var.oauth_offers.oauth
+  }
+}
+
+resource "juju_integration" "kafka_ui_oauth_ca" {
+  count      = local.oauth_enabled && var.ui.units > 0 ? 1 : 0
+  model_uuid = var.model_uuid
+
+  application {
+    name     = module.ui[0].app_name
+    endpoint = "oauth-ca"
+  }
+
+  application {
+    offer_url = var.oauth_offers.oauth_ca
+  }
+}
+
 # COS Integrations
 
 # Integration of the opentelemetry-collector with the offers from COS

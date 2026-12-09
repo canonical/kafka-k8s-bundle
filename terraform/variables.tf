@@ -16,9 +16,36 @@ variable "tls_offer" {
 }
 
 variable "ingress_offer" {
-  description = "Ingress provider endpoint to be used on for the Kafka UI."
+  description = "Ingress provider endpoint to be used for the Kafka UI, only available on Kafka UI rev. <=9."
   type        = string
   default     = null
+}
+
+variable "route_offer" {
+  description = "Traefik-route provider endpoint to be used for the Kafka UI, available on Kafka UI since rev. 10."
+  type        = string
+  default     = null
+}
+
+variable "oauth_offers" {
+  description = "OAuth offers to be used on Kafka and Kafka UI."
+  type = object({
+    oauth    = optional(string, null),
+    oauth_ca = optional(string, null)
+  })
+
+  default = {}
+
+  validation {
+    condition = ((
+      var.oauth_offers.oauth != null &&
+      var.oauth_offers.oauth_ca != null
+      ) || (
+      var.oauth_offers.oauth == null &&
+      var.oauth_offers.oauth_ca == null
+    ))
+    error_message = "Either all or none of the OAuth offers should be provided: 'oauth', 'oauth_ca'."
+  }
 }
 
 variable "cos_offers" {
@@ -88,7 +115,7 @@ variable "connect" {
   description = "Defines the Kafka Connect application configuration"
   type = object({
     app_name    = optional(string, "kafka-connect")
-    channel     = optional(string, "latest/edge")
+    channel     = optional(string, "4/edge")
     config      = optional(map(string), {})
     constraints = optional(string, "arch=amd64")
     resources   = optional(map(string), {})
@@ -127,6 +154,11 @@ variable "ui" {
     units       = optional(number, 1)
   })
   default = {}
+  validation {
+    condition     = var.ingress_offer == null || (var.ingress_offer != null && var.ui.revision != null && var.ui.revision <= 9)
+    error_message = "Ingress offer should only be used for Kafka UI rev. <=9."
+  }
+
 }
 
 variable "integrator" {

@@ -6,12 +6,13 @@ locals {
   ui_app_name         = var.ui.units > 0 ? module.ui[0].app_name : null
   cos_enabled         = var.cos_offers.dashboard != null ? true : false
   tls_enabled         = var.tls_offer != null ? true : false
+  oauth_enabled       = var.oauth_offers.oauth != null ? true : false
   cos_agent_charm     = "opentelemetry-collector-k8s"
   cos_agent_channel   = "2/stable"
 }
 
 module "broker" {
-  source      = "git::https://github.com/canonical/kafka-k8s-operator//terraform?ref=main"
+  source      = "git::https://github.com/canonical/kafka-operator//k8s/terraform?ref=main"
   model_uuid  = var.model_uuid
   app_name    = var.broker.app_name
   channel     = var.broker.channel
@@ -28,7 +29,7 @@ module "broker" {
 
 module "controller" {
   count       = local.deployment_mode == "split" ? 1 : 0
-  source      = "git::https://github.com/canonical/kafka-k8s-operator//terraform?ref=main"
+  source      = "git::https://github.com/canonical/kafka-operator//k8s/terraform?ref=main"
   model_uuid  = var.model_uuid
   app_name    = var.controller.app_name
   channel     = var.controller.channel
@@ -46,7 +47,7 @@ module "controller" {
 
 module "connect" {
   count       = var.connect.units > 0 ? 1 : 0
-  source      = "git::https://github.com/canonical/kafka-connect-k8s-operator//terraform?ref=main"
+  source      = "git::https://github.com/canonical/kafka-operator//connect_k8s/terraform?ref=main"
   model_uuid  = var.model_uuid
   app_name    = var.connect.app_name
   channel     = var.connect.channel
