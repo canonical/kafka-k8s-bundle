@@ -7,4 +7,10 @@ config {
 
 plugin "terraform" {
   enabled = true
+  preset  = "recommended"
+}
+
+# the bundle intentionally tracks each charm module on ?ref=main
+rule "terraform_module_pinned_source" {
+  enabled = false
 }

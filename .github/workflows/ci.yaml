@@ -63,10 +63,13 @@ jobs:
         run: terraform fmt -check -recursive -diff
       - name: Setup TFLint
         uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: v0.66.0
       - name: Init TFLint
         run: tflint --init
       - name: Run TFLint
-        run: tflint --recursive
+        # --config so examples/ share the root rules instead of tflint defaults
+        run: tflint --recursive --config "$PWD/.tflint.hcl"
       - name: Check README.md is up to date
         uses: terraform-docs/gh-actions@v1
         with:
